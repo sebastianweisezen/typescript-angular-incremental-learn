@@ -2,15 +2,20 @@ import { Injectable, inject, signal } from '@angular/core';
 import { CLOCK } from './clock';
 import { Priority, Todo } from './todo';
 import { TodoStore } from './todo-store';
-import { toggleTodo } from './todo-utils';
+import { addTodo, toggleTodo } from './todo-utils';
 
 @Injectable({ providedIn: 'root' })
 export class TodoService {
-  private readonly store = new TodoStore(inject(CLOCK));
+  private readonly clock = inject(CLOCK);
+  private readonly store = new TodoStore(this.clock);
   private readonly state = signal<Todo[]>(this.seed());
 
   readonly todos = this.state.asReadonly();
   readonly seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
+
+  add(): void {
+    this.state.update((list) => addTodo(list, `New todo ${list.length + 1}`, this.clock.now()));
+  }
 
   toggle(id: number): void {
     this.state.update((list) => toggleTodo(list, id));

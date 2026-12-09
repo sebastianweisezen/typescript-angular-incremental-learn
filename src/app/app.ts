@@ -23,6 +23,7 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
         <li><app-todo-item [todo]="todo" (toggled)="toggle($event)" /></li>
       }
     </ul>
+    <button (click)="add()">Add todo</button>
     <p>Seeded at {{ seededAt }}</p>
     <p>Todo 2: {{ found() }}</p>
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
@@ -70,6 +71,10 @@ export class App {
 
   increment(): void {
     this.count.update((value) => value + 1);
+  }
+
+  add(): void {
+    this.todoService.add();
   }
 
   toggle(id: number): void {

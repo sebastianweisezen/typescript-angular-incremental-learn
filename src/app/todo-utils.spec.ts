@@ -1,5 +1,12 @@
 import { findById } from './collection-utils';
-import { createTodo, describeTodo, titleOrUnknown, toggleTodo, updateTodo } from './todo-utils';
+import {
+  addTodo,
+  createTodo,
+  describeTodo,
+  titleOrUnknown,
+  toggleTodo,
+  updateTodo,
+} from './todo-utils';
 
 describe('createTodo', () => {
   it('adds the id to the data', () => {
@@ -58,5 +65,29 @@ describe('toggleTodo', () => {
 
   it('changes nothing for an unknown id', () => {
     expect(toggleTodo(todos, 99)).toEqual(todos);
+  });
+});
+
+describe('addTodo', () => {
+  const now = new Date(2026, 0, 15);
+  const todos = [
+    createTodo(1, { title: 'First', status: 'open' }),
+    createTodo(5, { title: 'Second', status: 'done' }),
+  ];
+
+  it('appends an open todo with the next free id and the given date', () => {
+    const result = addTodo(todos, 'Third', now);
+    expect(result).toHaveLength(3);
+    expect(result[2]).toEqual({ id: 6, title: 'Third', status: 'open', createdOn: now });
+  });
+
+  it('starts at id 1 for an empty list', () => {
+    expect(addTodo([], 'First', now)[0].id).toBe(1);
+  });
+
+  it('returns a new array and keeps the old one unchanged', () => {
+    const result = addTodo(todos, 'Third', now);
+    expect(result).not.toBe(todos);
+    expect(todos).toHaveLength(2);
   });
 });

@@ -28,3 +28,8 @@ export function toggleTodo(todos: Todo[], id: number): Todo[] {
     todo.id === id ? updateTodo(todo, { status: todo.status === 'done' ? 'open' : 'done' }) : todo,
   );
 }
+
+export function addTodo(todos: Todo[], title: string, createdOn: Date): Todo[] {
+  const nextId = Math.max(0, ...todos.map((todo) => todo.id)) + 1;
+  return [...todos, createTodo(nextId, { title, status: 'open', createdOn })];
+}
