@@ -1,5 +1,6 @@
 export interface Todo {
-  id: number;
+  readonly id: number;
   title: string;
   done: boolean;
+  note?: string;
 }

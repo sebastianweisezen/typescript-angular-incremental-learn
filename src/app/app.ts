@@ -13,7 +13,17 @@ import { Todo } from './todo';
     <p>The count is even: {{ countIsEven() }}</p>
     <ul>
       @for (todo of todos; track todo.id) {
-        <li>{{ todo.title }}</li>
+        <li>
+          @if (todo.done) {
+            [x]
+          } @else {
+            [ ]
+          }
+          {{ todo.title }}
+          @if (todo.note) {
+            <small>({{ todo.note }})</small>
+          }
+        </li>
       }
     </ul>
   `,
@@ -25,7 +35,7 @@ export class App {
   stepCount = 37;
   isFinished = false;
   todos: Todo[] = [
-    { id: 1, title: 'Read the commit message', done: true },
+    { id: 1, title: 'Read the commit message', done: true, note: 'it is the lesson' },
     { id: 2, title: 'Run the app', done: true },
     { id: 3, title: 'Change one line and observe', done: false },
   ];
