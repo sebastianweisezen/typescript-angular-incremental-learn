@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { greeting } from './greeting';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +11,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  title = 'Hello, TypeScript and Angular';
+  title = greeting('TypeScript and Angular');
   stepCount = 37;
   isFinished = false;
 }
