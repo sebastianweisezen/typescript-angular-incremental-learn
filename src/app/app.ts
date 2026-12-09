@@ -3,6 +3,7 @@ import { findById } from './collection-utils';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
+import { loadTodos } from './fake-api';
 import { Todo } from './todo';
 import { TodoItem } from './todo-item';
 import { TodoService } from './todo-service';
@@ -33,6 +34,8 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
     <p>Todo 2: {{ found() }}</p>
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
+    <button (click)="load(false)">Load</button>
+    <button (click)="load(true)">Load (fails)</button>
     <button (click)="state.set({ kind: 'loading' })">Loading</button>
     <button (click)="showLoaded()">Loaded</button>
     <button (click)="state.set({ kind: 'error', message: 'offline' })">Error</button>
@@ -89,6 +92,11 @@ export class App {
 
   toggle(id: number): void {
     this.todoService.toggle(id);
+  }
+
+  async load(shouldFail: boolean): Promise<void> {
+    this.state.set({ kind: 'loading' });
+    this.state.set(await loadTodos(1000, shouldFail));
   }
 
   showLoaded(): void {
