@@ -3,12 +3,14 @@ import { findById } from './collection-utils';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
+import { TodoItem } from './todo-item';
 import { LoadState, loadStateLabel } from './load-state';
 import { parseTodo } from './todo-guard';
 import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
 
 @Component({
   selector: 'app-root',
+  imports: [TodoItem],
   template: `
     <h1>{{ title }}</h1>
     <p>This series has {{ stepCount }} steps. Finished: {{ isFinished }}.</p>
@@ -17,20 +19,7 @@ import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
     <p>The count is even: {{ countIsEven() }}</p>
     <ul>
       @for (todo of todos; track todo.id) {
-        <li [class.done]="todo.status === 'done'">
-          @if (todo.status === 'done') {
-            [x]
-          } @else {
-            [ ]
-          }
-          {{ todo.title }}
-          @if (todo.priority === 'high') {
-            <strong>!</strong>
-          }
-          @if (todo.note) {
-            <small>({{ todo.note }})</small>
-          }
-        </li>
+        <li><app-todo-item [todo]="todo" /></li>
       }
     </ul>
     <p>Todo 2: {{ found }}</p>
@@ -56,9 +45,6 @@ import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
   styles: `
     h1 {
       color: #1a4d8f;
-    }
-    .done {
-      text-decoration: line-through;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
