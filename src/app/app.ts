@@ -3,6 +3,7 @@ import { findById } from './collection-utils';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
+import { LoadState, loadStateLabel } from './load-state';
 import { parseTodo } from './todo-guard';
 import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
 
@@ -35,6 +36,22 @@ import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
     <p>Todo 2: {{ found }}</p>
     <p>Todo 99: {{ missing }} (title: {{ fallbackTitle }})</p>
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
+    <button (click)="state.set({ kind: 'loading' })">Loading</button>
+    <button (click)="showLoaded()">Loaded</button>
+    <button (click)="state.set({ kind: 'error', message: 'offline' })">Error</button>
+    <p>State: {{ label() }}</p>
+    @let current = state();
+    @switch (current.kind) {
+      @case ('loading') {
+        <p>Please wait...</p>
+      }
+      @case ('loaded') {
+        <p>Got {{ current.data.length }} todos.</p>
+      }
+      @case ('error') {
+        <p>Something went wrong: {{ current.message }}</p>
+      }
+    }
   `,
   styles: `
     h1 {
@@ -60,11 +77,17 @@ export class App {
   fallbackTitle = titleOrUnknown(this.todos, 99);
   parsedGood = describeTodo(parseTodo('{"id":9,"title":"From JSON","status":"open"}'));
   parsedBad = describeTodo(parseTodo('{"id":"nine"}'));
+  state = signal<LoadState<Todo[]>>({ kind: 'loading' });
+  label = computed(() => loadStateLabel(this.state()));
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
   increment(): void {
     this.count.update((value) => value + 1);
+  }
+
+  showLoaded(): void {
+    this.state.set({ kind: 'loaded', data: this.todos });
   }
 
   reset(): void {
