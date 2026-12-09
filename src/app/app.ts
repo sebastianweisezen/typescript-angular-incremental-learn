@@ -13,8 +13,8 @@ import { Todo } from './todo';
     <p>The count is even: {{ countIsEven() }}</p>
     <ul>
       @for (todo of todos; track todo.id) {
-        <li>
-          @if (todo.done) {
+        <li [class.done]="todo.status === 'done'">
+          @if (todo.status === 'done') {
             [x]
           } @else {
             [ ]
@@ -27,7 +27,14 @@ import { Todo } from './todo';
       }
     </ul>
   `,
-  styles: 'h1 { color: #1a4d8f; }',
+  styles: `
+    h1 {
+      color: #1a4d8f;
+    }
+    .done {
+      text-decoration: line-through;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
@@ -35,9 +42,9 @@ export class App {
   stepCount = 37;
   isFinished = false;
   todos: Todo[] = [
-    { id: 1, title: 'Read the commit message', done: true, note: 'it is the lesson' },
-    { id: 2, title: 'Run the app', done: true },
-    { id: 3, title: 'Change one line and observe', done: false },
+    { id: 1, title: 'Read the commit message', status: 'done', note: 'it is the lesson' },
+    { id: 2, title: 'Run the app', status: 'done' },
+    { id: 3, title: 'Change one line and observe', status: 'open' },
   ];
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));

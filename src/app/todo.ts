@@ -1,6 +1,8 @@
+export type TodoStatus = 'open' | 'done';
+
 export interface Todo {
   readonly id: number;
   title: string;
-  done: boolean;
+  status: TodoStatus;
   note?: string;
 }
