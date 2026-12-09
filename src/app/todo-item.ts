@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Todo } from './todo';
 
 @Component({
@@ -18,6 +18,7 @@ import { Todo } from './todo';
         <small>({{ todo().note }})</small>
       }
     </span>
+    <button (click)="toggled.emit(todo().id)">Toggle</button>
   `,
   styles: `
     .done {
@@ -28,4 +29,5 @@ import { Todo } from './todo';
 })
 export class TodoItem {
   todo = input.required<Todo>();
+  toggled = output<number>();
 }

@@ -22,3 +22,9 @@ export function describeTodo(todo: Todo | undefined): string {
 export function titleOrUnknown(todos: Todo[], id: number): string {
   return findById(todos, id)?.title ?? 'unknown';
 }
+
+export function toggleTodo(todos: Todo[], id: number): Todo[] {
+  return todos.map((todo) =>
+    todo.id === id ? updateTodo(todo, { status: todo.status === 'done' ? 'open' : 'done' }) : todo,
+  );
+}
