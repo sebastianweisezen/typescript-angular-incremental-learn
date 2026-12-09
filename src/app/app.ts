@@ -1,14 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { findById } from './collection-utils';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
-import { Priority, Todo } from './todo';
+import { Todo } from './todo';
 import { TodoItem } from './todo-item';
-import { TodoStore } from './todo-store';
-import { SystemClock } from './clock';
+import { TodoService } from './todo-service';
 import { LoadState, loadStateLabel } from './load-state';
 import { parseTodo } from './todo-guard';
-import { describeTodo, titleOrUnknown, toggleTodo } from './todo-utils';
+import { describeTodo, titleOrUnknown } from './todo-utils';
 
 @Component({
   selector: 'app-root',
@@ -56,9 +55,9 @@ export class App {
   title = greeting('TypeScript and Angular');
   stepCount = 37;
   isFinished = false;
-  private readonly store = new TodoStore(new SystemClock());
-  todos = signal<Todo[]>(this.seed());
-  seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
+  private readonly todoService = inject(TodoService);
+  todos = this.todoService.todos;
+  seededAt = this.todoService.seededAt;
   found = computed(() => describeTodo(findById(this.todos(), 2)));
   missing = computed(() => describeTodo(findById(this.todos(), 99)));
   fallbackTitle = computed(() => titleOrUnknown(this.todos(), 99));
@@ -73,15 +72,8 @@ export class App {
     this.count.update((value) => value + 1);
   }
 
-  private seed(): Todo[] {
-    this.store.add({ title: 'Read the commit message', status: 'done', note: 'it is the lesson' });
-    this.store.add({ title: 'Run the app', status: 'done', priority: Priority.High });
-    this.store.add({ title: 'Change one line and observe', status: 'open' });
-    return this.store.all();
-  }
-
   toggle(id: number): void {
-    this.todos.update((list) => toggleTodo(list, id));
+    this.todoService.toggle(id);
   }
 
   showLoaded(): void {
