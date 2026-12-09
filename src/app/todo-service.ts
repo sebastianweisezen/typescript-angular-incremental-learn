@@ -13,8 +13,8 @@ export class TodoService {
   readonly todos = this.state.asReadonly();
   readonly seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
 
-  add(): void {
-    this.state.update((list) => addTodo(list, `New todo ${list.length + 1}`, this.clock.now()));
+  add(title: string): void {
+    this.state.update((list) => addTodo(list, title, this.clock.now()));
   }
 
   toggle(id: number): void {

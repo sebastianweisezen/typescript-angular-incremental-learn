@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { findById } from './collection-utils';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Todo } from './todo';
@@ -11,7 +12,7 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
 
 @Component({
   selector: 'app-root',
-  imports: [TodoItem],
+  imports: [ReactiveFormsModule, TodoItem],
   template: `
     <h1>{{ title }}</h1>
     <p>This series has {{ stepCount }} steps. Finished: {{ isFinished }}.</p>
@@ -23,7 +24,11 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
         <li><app-todo-item [todo]="todo" (toggled)="toggle($event)" /></li>
       }
     </ul>
-    <button (click)="add()">Add todo</button>
+    <input [formControl]="titleControl" placeholder="New to-do title" />
+    <button (click)="add()" [disabled]="titleControl.invalid">Add todo</button>
+    @if (titleControl.invalid && titleControl.touched) {
+      <small>A title is required.</small>
+    }
     <p>Seeded at {{ seededAt }}</p>
     <p>Todo 2: {{ found() }}</p>
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
@@ -66,6 +71,7 @@ export class App {
   parsedBad = describeTodo(parseTodo('{"id":"nine"}'));
   state = signal<LoadState<Todo[]>>({ kind: 'loading' });
   label = computed(() => loadStateLabel(this.state()));
+  titleControl = new FormControl('', { nonNullable: true, validators: [Validators.required] });
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
@@ -74,7 +80,11 @@ export class App {
   }
 
   add(): void {
-    this.todoService.add();
+    if (this.titleControl.invalid) {
+      return;
+    }
+    this.todoService.add(this.titleControl.value);
+    this.titleControl.reset();
   }
 
   toggle(id: number): void {
