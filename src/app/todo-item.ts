@@ -1,15 +1,14 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { StatusMarkPipe } from './status-mark-pipe';
 import { Todo } from './todo';
 
 @Component({
   selector: 'app-todo-item',
+  imports: [DatePipe, StatusMarkPipe],
   template: `
     <span [class.done]="todo().status === 'done'">
-      @if (todo().status === 'done') {
-        [x]
-      } @else {
-        [ ]
-      }
+      {{ todo().status | statusMark }}
       {{ todo().title }}
       @if (todo().priority === 'high') {
         <strong>!</strong>
@@ -19,7 +18,7 @@ import { Todo } from './todo';
       }
       @let created = todo().createdOn;
       @if (created) {
-        <small>, created {{ created.toLocaleDateString() }}</small>
+        <small>, created {{ created | date: 'mediumDate' }}</small>
       }
     </span>
     <button (click)="toggled.emit(todo().id)">Toggle</button>
