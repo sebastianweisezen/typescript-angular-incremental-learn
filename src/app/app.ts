@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
+import { createTodo } from './todo-utils';
 
 @Component({
   selector: 'app-root',
@@ -45,9 +46,9 @@ export class App {
   stepCount = 37;
   isFinished = false;
   todos: Todo[] = [
-    { id: 1, title: 'Read the commit message', status: 'done', note: 'it is the lesson' },
-    { id: 2, title: 'Run the app', status: 'done', priority: Priority.High },
-    { id: 3, title: 'Change one line and observe', status: 'open' },
+    createTodo(1, { title: 'Read the commit message', status: 'done', note: 'it is the lesson' }),
+    createTodo(2, { title: 'Run the app', status: 'done', priority: Priority.High }),
+    createTodo(3, { title: 'Change one line and observe', status: 'open' }),
   ];
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
