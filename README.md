@@ -96,3 +96,53 @@ import { appConfig } from './app/app.config';     // main.ts: use it
 
 C# comparison: `import` is closer to `using` plus an assembly reference in one; `export` plays the role of
 `public`. A file is not a namespace, it is the unit of visibility.
+
+### Build configuration (step 03)
+
+Two JSON files control how the project is built and which tools are used.
+
+**`package.json`** is the npm manifest, like a `.csproj` plus NuGet references in one file.
+
+- `scripts` are named commands you run with `npm run <name>` (`npm start` and `npm test` need no `run`):
+
+  | Script | Runs | What it does |
+  | --- | --- | --- |
+  | `start` | `ng serve` | Builds in development mode, serves on http://localhost:4200/, rebuilds on every save |
+  | `build` | `ng build` | One production build into `dist/` |
+  | `watch` | `ng build --watch --configuration development` | Like `build`, but development mode and rebuilds on every save |
+  | `test` | `ng test --no-watch` | Runs the unit tests once (there are none before step 07) |
+  | `ng` | `ng` | Runs the Angular CLI directly, e.g. `npm run ng -- version` |
+
+  `ng` is the Angular command line tool (`@angular/cli`). The scripts exist so that you do not need it
+  installed globally: npm finds it in `node_modules`.
+- `dependencies` are packages the app needs **at runtime** (they end up in the browser bundle):
+  `@angular/core`, `common`, `platform-browser`, `compiler` (the core), plus `forms` and `router`, which
+  are installed already but first used in steps 26 and 33. `rxjs` (reactive streams, step 29) and `tslib`
+  (small helpers the compiled code shares).
+- `devDependencies` are only needed **to build and test**: `@angular/build` (the build tool),
+  `@angular/cli`, `@angular/compiler-cli` (the template compiler), `typescript` (the compiler), `vitest`
+  and `jsdom` (test runner and a fake browser for it, step 07).
+- Version ranges: `^21.2.0` accepts any `21.x.y` that is at least 21.2.0. `~5.9.2` accepts only `5.9.x`.
+  The exact versions that were installed are written to **`package-lock.json`**, which is committed so
+  everybody gets identical packages (`npm ci` installs exactly the lock file; `npm install` may update it).
+- `"private": true` stops an accidental `npm publish`. `"packageManager"` records the npm version used.
+- `node_modules/` holds the downloaded packages. It is large, generated and listed in `.gitignore`.
+
+**`angular.json`** is the Angular CLI configuration, comparable to MSBuild project settings. It has one
+project (this app) with these parts:
+
+- `projectType: "application"`, `sourceRoot: "src"`, `prefix: "app"`. The prefix is why the component
+  selector is `app-root`: the CLI and the linter expect selectors to start with `app-`.
+- `schematics`: defaults for `ng generate` (for example styles are `scss`).
+- `architect` lists *targets*. Each target has a *builder* (the tool that does the work) and options:
+  - `build` uses `@angular/build:application`. Options: `browser` is the entry file (`src/main.ts`),
+    `tsConfig` the TypeScript settings (step 04), `assets` copies everything in `public/` to the output
+    (that is where `favicon.ico` comes from), `styles` are the global stylesheets.
+  - `build` has two *configurations*. `production` (the default for `ng build`) turns on optimisation,
+    puts a hash into file names so browsers can cache safely (`outputHashing`), and checks size
+    `budgets` (a warning above 500 kB initial JavaScript, an error above 1 MB; explained in step 37).
+    `development` turns optimisation off and adds source maps so you can debug the original TypeScript.
+  - `serve` uses the dev server builder. It reuses the `build` target and defaults to `development`.
+  - `test` uses `@angular/build:unit-test` (Vitest). It is configured but no tests exist yet.
+
+You choose a configuration with `--configuration production` or `-c development`.
