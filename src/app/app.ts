@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
+import { Todo } from './todo';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,11 @@ import { isEven } from './number-utils';
     <button (click)="increment()">Clicked {{ count() }} times</button>
     <button (click)="reset()">Reset</button>
     <p>The count is even: {{ countIsEven() }}</p>
+    <ul>
+      @for (todo of todos; track todo.id) {
+        <li>{{ todo.title }}</li>
+      }
+    </ul>
   `,
   styles: 'h1 { color: #1a4d8f; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +24,11 @@ export class App {
   title = greeting('TypeScript and Angular');
   stepCount = 37;
   isFinished = false;
+  todos: Todo[] = [
+    { id: 1, title: 'Read the commit message', done: true },
+    { id: 2, title: 'Run the app', done: true },
+    { id: 3, title: 'Change one line and observe', done: false },
+  ];
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
