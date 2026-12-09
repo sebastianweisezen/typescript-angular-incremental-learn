@@ -146,3 +146,47 @@ project (this app) with these parts:
   - `test` uses `@angular/build:unit-test` (Vitest). It is configured but no tests exist yet.
 
 You choose a configuration with `--configuration production` or `-c development`.
+
+### TypeScript configuration (step 04)
+
+TypeScript is JavaScript plus a type checker. The checker is configured by `tsconfig*.json`. Three files
+exist, and they build on each other:
+
+- `tsconfig.json`: the shared settings (this section).
+- `tsconfig.app.json`: `extends` the shared file for the app. `include` takes every `src/**/*.ts`,
+  `exclude` leaves out `*.spec.ts` test files, `"types": []` means "do not load type definitions for
+  global libraries automatically", `outDir` is where compiled files would go.
+- `tsconfig.spec.json`: the same for tests. It includes the spec files and the global types of the test
+  runner (`vitest/globals`, used from step 07).
+
+`tsconfig.json` itself has `"files": []` and `references` to the two others: it does not compile anything
+on its own, it just points to the real projects.
+
+**`compilerOptions`** (the TypeScript compiler). Every message below is the real compiler output:
+
+| Option | What it does | Example it rejects |
+| --- | --- | --- |
+| `strict` | Switch for a group of checks: `noImplicitAny`, `strictNullChecks`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `noImplicitThis`, `useUnknownInCatchVariables`, `alwaysStrict` | see the next rows |
+| `strict` > `noImplicitAny` | A value whose type cannot be worked out is an error, not silently `any` (no checking) | `function a(x) {}` gives *Parameter 'x' implicitly has an 'any' type.* |
+| `strict` > `strictNullChecks` | `null` and `undefined` are not part of other types | `let s: string = null;` gives *Type 'null' is not assignable to type 'string'.* |
+| `strict` > `strictPropertyInitialization` | A class field must get a value | `class P { name: string; }` gives *Property 'name' has no initializer and is not definitely assigned in the constructor.* |
+| `strict` > `useUnknownInCatchVariables` | The variable in `catch (e)` is `unknown`, not `any` | `catch (e) { e.message }` gives *'e' is of type 'unknown'.* |
+| `noImplicitReturns` | If a function returns a value on one path it must on all paths | *Not all code paths return a value.* |
+| `noImplicitOverride` | A method that replaces a base-class method must say `override` | *This member must have an 'override' modifier because it overrides a member in the base class 'B'.* |
+| `noFallthroughCasesInSwitch` | A `case` that has code must end with `break`/`return` | *Fallthrough case in switch.* |
+| `noPropertyAccessFromIndexSignature` | A key of a dictionary type must be read as `d['foo']`, not `d.foo` | *Property 'foo' comes from an index signature, so it must be accessed with ['foo'].* |
+| `skipLibCheck` | Do not type-check the `.d.ts` files of packages | |
+| `isolatedModules` | Every file must be compilable on its own, as the fast build tools do | |
+| `experimentalDecorators` | Allows the `@Component(...)` syntax (step 06) | |
+| `importHelpers` | Share small helper functions from `tslib` instead of repeating them in every file | |
+| `target: "ES2022"` | Which JavaScript version the output may use; modern browsers need no downgrading | |
+| `module: "preserve"` | Leave `import`/`export` as they are; the bundler handles modules | |
+
+**`angularCompilerOptions`** configure the Angular template compiler: `strictTemplates` type-checks the
+HTML templates as strictly as TypeScript code (a typo in a template expression is a build error),
+`strictInjectionParameters` and `strictInputAccessModifiers` catch mistakes with dependency injection and
+inputs. `enableI18nLegacyMessageIdFormat: false` is a translation setting this project never uses.
+
+Two things TypeScript does **not** do: it does not change how the program runs (types disappear when the
+code is compiled to JavaScript), and it does not check data that arrives at runtime, for example from the
+network (step 32).
