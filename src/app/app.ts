@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { findById } from './collection-utils';
-import { Subscription, timer } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
@@ -34,8 +35,6 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
     <p>Todo 2: {{ found() }}</p>
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
-    <button (click)="startTicker()">Start ticker</button>
-    <button (click)="stopTicker()">Stop ticker</button>
     <p>Ticker: {{ tick() }}</p>
     <button (click)="load(false)">Load</button>
     <button (click)="load(true)">Load (fails)</button>
@@ -78,8 +77,7 @@ export class App {
   loadState = this.todoService.loadState;
   label = computed(() => loadStateLabel(this.loadState()));
   titleControl = new FormControl('', { nonNullable: true, validators: [Validators.required] });
-  tick = signal(0);
-  private tickerSubscription: Subscription | undefined;
+  tick = toSignal(doubled(timer(0, 1000)), { initialValue: 0 });
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
@@ -101,16 +99,6 @@ export class App {
 
   load(shouldFail: boolean): Promise<void> {
     return this.todoService.load(shouldFail);
-  }
-
-  startTicker(): void {
-    this.stopTicker();
-    this.tickerSubscription = doubled(timer(0, 1000)).subscribe((value) => this.tick.set(value));
-  }
-
-  stopTicker(): void {
-    this.tickerSubscription?.unsubscribe();
-    this.tickerSubscription = undefined;
   }
 
   reset(): void {
