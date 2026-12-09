@@ -3,11 +3,9 @@ import { findById } from './collection-utils';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
-import { loadTodos } from './fake-api';
-import { Todo } from './todo';
 import { TodoItem } from './todo-item';
 import { TodoService } from './todo-service';
-import { LoadState, loadStateLabel } from './load-state';
+import { loadStateLabel } from './load-state';
 import { parseTodo } from './todo-guard';
 import { describeTodo, titleOrUnknown } from './todo-utils';
 
@@ -36,12 +34,12 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
     <button (click)="load(false)">Load</button>
     <button (click)="load(true)">Load (fails)</button>
-    <button (click)="state.set({ kind: 'loading' })">Loading</button>
-    <button (click)="showLoaded()">Loaded</button>
-    <button (click)="state.set({ kind: 'error', message: 'offline' })">Error</button>
     <p>State: {{ label() }}</p>
-    @let current = state();
+    @let current = loadState();
     @switch (current.kind) {
+      @case ('idle') {
+        <p>Press Load to fetch todos from the (fake) server.</p>
+      }
       @case ('loading') {
         <p>Please wait...</p>
       }
@@ -72,8 +70,8 @@ export class App {
   fallbackTitle = computed(() => titleOrUnknown(this.todos(), 99));
   parsedGood = describeTodo(parseTodo('{"id":9,"title":"From JSON","status":"open"}'));
   parsedBad = describeTodo(parseTodo('{"id":"nine"}'));
-  state = signal<LoadState<Todo[]>>({ kind: 'loading' });
-  label = computed(() => loadStateLabel(this.state()));
+  loadState = this.todoService.loadState;
+  label = computed(() => loadStateLabel(this.loadState()));
   titleControl = new FormControl('', { nonNullable: true, validators: [Validators.required] });
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
@@ -94,13 +92,8 @@ export class App {
     this.todoService.toggle(id);
   }
 
-  async load(shouldFail: boolean): Promise<void> {
-    this.state.set({ kind: 'loading' });
-    this.state.set(await loadTodos(1000, shouldFail));
-  }
-
-  showLoaded(): void {
-    this.state.set({ kind: 'loaded', data: this.todos() });
+  load(shouldFail: boolean): Promise<void> {
+    return this.todoService.load(shouldFail);
   }
 
   reset(): void {
