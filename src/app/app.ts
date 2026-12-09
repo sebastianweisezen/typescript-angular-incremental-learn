@@ -4,9 +4,11 @@ import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
 import { TodoItem } from './todo-item';
+import { TodoStore } from './todo-store';
+import { SystemClock } from './clock';
 import { LoadState, loadStateLabel } from './load-state';
 import { parseTodo } from './todo-guard';
-import { createTodo, describeTodo, titleOrUnknown, toggleTodo } from './todo-utils';
+import { describeTodo, titleOrUnknown, toggleTodo } from './todo-utils';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +24,7 @@ import { createTodo, describeTodo, titleOrUnknown, toggleTodo } from './todo-uti
         <li><app-todo-item [todo]="todo" (toggled)="toggle($event)" /></li>
       }
     </ul>
+    <p>Seeded at {{ seededAt }}</p>
     <p>Todo 2: {{ found() }}</p>
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
@@ -53,11 +56,9 @@ export class App {
   title = greeting('TypeScript and Angular');
   stepCount = 37;
   isFinished = false;
-  todos = signal<Todo[]>([
-    createTodo(1, { title: 'Read the commit message', status: 'done', note: 'it is the lesson' }),
-    createTodo(2, { title: 'Run the app', status: 'done', priority: Priority.High }),
-    createTodo(3, { title: 'Change one line and observe', status: 'open' }),
-  ]);
+  private readonly store = new TodoStore(new SystemClock());
+  todos = signal<Todo[]>(this.seed());
+  seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
   found = computed(() => describeTodo(findById(this.todos(), 2)));
   missing = computed(() => describeTodo(findById(this.todos(), 99)));
   fallbackTitle = computed(() => titleOrUnknown(this.todos(), 99));
@@ -70,6 +71,13 @@ export class App {
 
   increment(): void {
     this.count.update((value) => value + 1);
+  }
+
+  private seed(): Todo[] {
+    this.store.add({ title: 'Read the commit message', status: 'done', note: 'it is the lesson' });
+    this.store.add({ title: 'Run the app', status: 'done', priority: Priority.High });
+    this.store.add({ title: 'Change one line and observe', status: 'open' });
+    return this.store.all();
   }
 
   toggle(id: number): void {
