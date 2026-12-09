@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
+import { parseTodo } from './todo-guard';
 import { createTodo, describeTodo, findTodoById, titleOrUnknown } from './todo-utils';
 
 @Component({
@@ -32,6 +33,7 @@ import { createTodo, describeTodo, findTodoById, titleOrUnknown } from './todo-u
     </ul>
     <p>Todo 2: {{ found }}</p>
     <p>Todo 99: {{ missing }} (title: {{ fallbackTitle }})</p>
+    <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
   `,
   styles: `
     h1 {
@@ -55,6 +57,8 @@ export class App {
   found = describeTodo(findTodoById(this.todos, 2));
   missing = describeTodo(findTodoById(this.todos, 99));
   fallbackTitle = titleOrUnknown(this.todos, 99);
+  parsedGood = describeTodo(parseTodo('{"id":9,"title":"From JSON","status":"open"}'));
+  parsedBad = describeTodo(parseTodo('{"id":"nine"}'));
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
