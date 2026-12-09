@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
-import { createTodo } from './todo-utils';
+import { createTodo, describeTodo, findTodoById, titleOrUnknown } from './todo-utils';
 
 @Component({
   selector: 'app-root',
@@ -30,6 +30,8 @@ import { createTodo } from './todo-utils';
         </li>
       }
     </ul>
+    <p>Todo 2: {{ found }}</p>
+    <p>Todo 99: {{ missing }} (title: {{ fallbackTitle }})</p>
   `,
   styles: `
     h1 {
@@ -50,6 +52,9 @@ export class App {
     createTodo(2, { title: 'Run the app', status: 'done', priority: Priority.High }),
     createTodo(3, { title: 'Change one line and observe', status: 'open' }),
   ];
+  found = describeTodo(findTodoById(this.todos, 2));
+  missing = describeTodo(findTodoById(this.todos, 99));
+  fallbackTitle = titleOrUnknown(this.todos, 99);
   count = signal(0);
   countIsEven = computed(() => isEven(this.count()));
 
