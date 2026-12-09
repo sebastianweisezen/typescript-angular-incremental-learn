@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { findById } from './collection-utils';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
 import { Priority, Todo } from './todo';
 import { parseTodo } from './todo-guard';
-import { createTodo, describeTodo, findTodoById, titleOrUnknown } from './todo-utils';
+import { createTodo, describeTodo, titleOrUnknown } from './todo-utils';
 
 @Component({
   selector: 'app-root',
@@ -54,8 +55,8 @@ export class App {
     createTodo(2, { title: 'Run the app', status: 'done', priority: Priority.High }),
     createTodo(3, { title: 'Change one line and observe', status: 'open' }),
   ];
-  found = describeTodo(findTodoById(this.todos, 2));
-  missing = describeTodo(findTodoById(this.todos, 99));
+  found = describeTodo(findById(this.todos, 2));
+  missing = describeTodo(findById(this.todos, 99));
   fallbackTitle = titleOrUnknown(this.todos, 99);
   parsedGood = describeTodo(parseTodo('{"id":9,"title":"From JSON","status":"open"}'));
   parsedBad = describeTodo(parseTodo('{"id":"nine"}'));

@@ -1,4 +1,5 @@
-import { createTodo, describeTodo, findTodoById, titleOrUnknown, updateTodo } from './todo-utils';
+import { findById } from './collection-utils';
+import { createTodo, describeTodo, titleOrUnknown, updateTodo } from './todo-utils';
 
 describe('createTodo', () => {
   it('adds the id to the data', () => {
@@ -27,13 +28,8 @@ describe('finding a todo', () => {
     createTodo(2, { title: 'Second', status: 'done' }),
   ];
 
-  it('findTodoById returns the todo or undefined', () => {
-    expect(findTodoById(todos, 2)?.title).toBe('Second');
-    expect(findTodoById(todos, 99)).toBeUndefined();
-  });
-
   it('describeTodo handles both cases', () => {
-    expect(describeTodo(findTodoById(todos, 2))).toBe('Second (done)');
+    expect(describeTodo(findById(todos, 2))).toBe('Second (done)');
     expect(describeTodo(undefined)).toBe('No such todo');
   });
 

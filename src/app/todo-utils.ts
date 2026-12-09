@@ -1,3 +1,4 @@
+import { findById } from './collection-utils';
 import { Todo } from './todo';
 
 export type NewTodo = Omit<Todo, 'id'>;
@@ -11,10 +12,6 @@ export function updateTodo(todo: Todo, patch: TodoPatch): Todo {
   return { ...todo, ...patch };
 }
 
-export function findTodoById(todos: Todo[], id: number): Todo | undefined {
-  return todos.find((todo) => todo.id === id);
-}
-
 export function describeTodo(todo: Todo | undefined): string {
   if (todo === undefined) {
     return 'No such todo';
@@ -23,5 +20,5 @@ export function describeTodo(todo: Todo | undefined): string {
 }
 
 export function titleOrUnknown(todos: Todo[], id: number): string {
-  return findTodoById(todos, id)?.title ?? 'unknown';
+  return findById(todos, id)?.title ?? 'unknown';
 }
