@@ -26,5 +26,6 @@ describe('TodoStore', () => {
     const store = new TodoStore({ now: () => new Date(2026, 0, 15, 9, 30) });
     store.add({ title: 'A', status: 'open' });
     expect(store.lastChangedAt()).toEqual(new Date(2026, 0, 15, 9, 30));
+    expect(store.all()[0].createdOn).toEqual(new Date(2026, 0, 15, 9, 30));
   });
 });

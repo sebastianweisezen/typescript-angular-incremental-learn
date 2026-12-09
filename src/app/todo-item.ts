@@ -17,6 +17,10 @@ import { Todo } from './todo';
       @if (todo().note) {
         <small>({{ todo().note }})</small>
       }
+      @let created = todo().createdOn;
+      @if (created) {
+        <small>, created {{ created.toLocaleDateString() }}</small>
+      }
     </span>
     <button (click)="toggled.emit(todo().id)">Toggle</button>
   `,

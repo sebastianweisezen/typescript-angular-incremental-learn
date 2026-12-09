@@ -1,12 +1,12 @@
-import { Injectable, signal } from '@angular/core';
-import { SystemClock } from './clock';
+import { Injectable, inject, signal } from '@angular/core';
+import { CLOCK } from './clock';
 import { Priority, Todo } from './todo';
 import { TodoStore } from './todo-store';
 import { toggleTodo } from './todo-utils';
 
 @Injectable({ providedIn: 'root' })
 export class TodoService {
-  private readonly store = new TodoStore(new SystemClock());
+  private readonly store = new TodoStore(inject(CLOCK));
   private readonly state = signal<Todo[]>(this.seed());
 
   readonly todos = this.state.asReadonly();

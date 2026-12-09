@@ -9,4 +9,5 @@ export interface Todo {
   status: TodoStatus;
   priority?: Priority;
   note?: string;
+  createdOn?: Date;
 }

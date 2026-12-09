@@ -13,7 +13,7 @@ export class TodoStore {
   }
 
   add(data: NewTodo): Todo {
-    const todo = createTodo(this.nextId, data);
+    const todo = createTodo(this.nextId, { ...data, createdOn: this.clock.now() });
     this.nextId += 1;
     this.todos = [...this.todos, todo];
     this.changedAt = this.clock.now();
