@@ -1,0 +1,9 @@
+/dist
+/.angular
+/coverage
+/node_modules
+package-lock.json
+
+# Hand-written documentation is not auto-formatted.
+*.md
+/docs

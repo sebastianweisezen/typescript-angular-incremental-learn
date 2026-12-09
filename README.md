@@ -28,6 +28,9 @@ Node.js 24 or newer and npm (`node -v`, `npm -v`).
 | --- | --- |
 | `npm start` | Starts the development server with live reload on port 4200 |
 | `npm run build` | Compiles the app into `dist/` |
+| `npm run lint` | Checks the code with ESLint (step 05) |
+| `npm run format` | Reformats all files with Prettier (step 05) |
+| `npm run format:check` | Fails if a file is not formatted (step 05) |
 
 ## Project tour
 
