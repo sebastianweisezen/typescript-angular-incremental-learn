@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { greeting } from './greeting';
 import { isEven } from './number-utils';
-import { Todo } from './todo';
+import { Priority, Todo } from './todo';
 
 @Component({
   selector: 'app-root',
@@ -20,6 +20,9 @@ import { Todo } from './todo';
             [ ]
           }
           {{ todo.title }}
+          @if (todo.priority === 'high') {
+            <strong>!</strong>
+          }
           @if (todo.note) {
             <small>({{ todo.note }})</small>
           }
@@ -43,7 +46,7 @@ export class App {
   isFinished = false;
   todos: Todo[] = [
     { id: 1, title: 'Read the commit message', status: 'done', note: 'it is the lesson' },
-    { id: 2, title: 'Run the app', status: 'done' },
+    { id: 2, title: 'Run the app', status: 'done', priority: Priority.High },
     { id: 3, title: 'Change one line and observe', status: 'open' },
   ];
   count = signal(0);
