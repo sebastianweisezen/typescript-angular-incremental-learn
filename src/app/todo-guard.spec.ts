@@ -1,4 +1,4 @@
-import { isTodo, parseTodo } from './todo-guard';
+import { isTodo, parseTodo, parseTodoList } from './todo-guard';
 
 describe('isTodo', () => {
   it('accepts a complete todo, with or without a note', () => {
@@ -23,5 +23,22 @@ describe('parseTodo', () => {
 
   it('returns undefined for valid JSON of the wrong shape', () => {
     expect(parseTodo('{"id":"x"}')).toBeUndefined();
+  });
+});
+
+describe('parseTodoList', () => {
+  const good = { id: 1, title: 'A', status: 'open' };
+
+  it('returns a list in which every element is a todo', () => {
+    expect(parseTodoList([good, { ...good, id: 2 }])).toHaveLength(2);
+    expect(parseTodoList([])).toEqual([]);
+  });
+
+  it('throws when the data is not an array', () => {
+    expect(() => parseTodoList(good)).toThrow('The data is not a list of todos');
+  });
+
+  it('throws when one element has the wrong shape', () => {
+    expect(() => parseTodoList([good, { id: 'x' }])).toThrow('The data is not a list of todos');
   });
 });

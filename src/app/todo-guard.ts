@@ -22,3 +22,10 @@ export function parseTodo(json: string): Todo | undefined {
   const data: unknown = JSON.parse(json);
   return isTodo(data) ? data : undefined;
 }
+
+export function parseTodoList(data: unknown): Todo[] {
+  if (!Array.isArray(data) || !data.every(isTodo)) {
+    throw new Error('The data is not a list of todos');
+  }
+  return data;
+}

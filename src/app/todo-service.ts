@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { tap } from 'rxjs';
+import { map, tap } from 'rxjs';
 import { CLOCK } from './clock';
 import { Priority, Todo } from './todo';
+import { parseTodoList } from './todo-guard';
 import { TodoStore } from './todo-store';
 import { addTodo, toggleTodo } from './todo-utils';
 import { toLoadState } from './rx-utils';
@@ -19,9 +20,10 @@ export class TodoService {
   readonly seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
   readonly loadState = toSignal(
     toLoadState(
-      this.http
-        .get<Todo[]>('todos.json')
-        .pipe(tap((loaded) => this.state.update((list) => [...list, ...loaded]))),
+      this.http.get<unknown>('todos.json').pipe(
+        map(parseTodoList),
+        tap((loaded) => this.state.update((list) => [...list, ...loaded])),
+      ),
     ),
     { initialValue: { kind: 'loading' } },
   );
