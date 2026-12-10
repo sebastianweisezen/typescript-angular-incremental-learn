@@ -5,6 +5,8 @@ A teaching repository for TypeScript and Angular. Each step is exactly one commi
 feature; the commit message explains the step in detail. The app is deliberately useless.
 **Read `docs/PLAN.md` completely before doing anything. It defines the steps, the commit message template and the workflow.**
 
+Status: the series is complete (steps 01 to 37, tags `step-01` to `step-37`). `docs/SUMMARY.md` is the overview, and section 13 of the plan lists where the build deviated from the plan. History is only rewritten on request.
+
 ## The person you work with
 - Senior C#/C++ desktop developer (WPF, WinUI3, Qt), new to web development, TypeScript and Angular.
 - Chat and repository content: English.

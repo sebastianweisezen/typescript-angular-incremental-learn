@@ -200,13 +200,13 @@ logic extends the test suite; component-level testing with `TestBed` comes at th
 | 15 | Null safety and narrowing | `strictNullChecks` in practice, `find()` returns `T \| undefined`, narrowing with `if`, optional chaining `?.`, nullish coalescing `??`, unit tested |
 | 16 | `unknown`, `any` and type guards | Why `any` is banned here, `unknown`, `typeof`/`in` narrowing, a user-defined type guard `isTodo(x: unknown): x is Todo`, when `as` is dangerous. Unit tested. Prepares step 30 (JSON from the network) |
 | 17 | Generics | A small generic function (for example `findById<T extends { id: number }>`), type parameters and constraints, inference at the call site, unit tested |
-| 18 | Discriminated unions | `LoadState` = loading \| loaded \| error with a `kind` field, exhaustive `@switch`, the `never` trick for exhaustiveness, unit tested |
+| 18 | Discriminated unions | `LoadState` = loading \| loaded \| error with a `kind` field, exhaustive `@switch`, the `never` trick for exhaustiveness, unit tested. *(As built: the union also had an `idle` case until step 31, and the `never` check lives in a TypeScript function; see section 13.)* |
 
 ### Part C: Angular building blocks
 
 | # | Title | Teaches |
 | --- | --- | --- |
-| 19 | Child component with `input()` | Extract `TodoItemComponent`, `input.required<Todo>()`, `imports: []`, parent passes data via `[todo]` |
+| 19 | Child component with `input()` | Extract `TodoItemComponent` *(built as `TodoItem` in `todo-item.ts`, see section 13)*, `input.required<Todo>()`, `imports: []`, parent passes data via `[todo]` |
 | 20 | `output()` events | `output<number>()`, `.emit()`, `(toggled)` in the parent, one-way data flow |
 | 21 | Classes, access modifiers, `implements` | Plain TypeScript, no Angular: a `TodoStore` class with `private`/`readonly` members and a constructor, an interface `Clock` and a class `SystemClock implements Clock`, interface versus implementation, used manually (`new`) and unit tested with a fake clock |
 | 22 | Service and dependency injection | `@Injectable({ providedIn: 'root' })`, `inject()`, state held in a signal inside `TodoService`, components read it. Compare to C# DI. Builds on the class knowledge of step 21 |
@@ -224,12 +224,12 @@ logic extends the test suite; component-level testing with `TestBed` comes at th
 | 29 | RxJS basics | `Observable`, `of`/`timer`, `pipe`, `map`, `subscribe`, unsubscription and what happens without it, the error channel and `catchError`. Standalone, no HTTP yet. Pure operator chains unit tested |
 | 30 | `toSignal` | `toSignal()` as the bridge from Observable to signal, initial value, why the template should read signals, not subscribe |
 | 31 | `HttpClient` with a static JSON file | `provideHttpClient()`, `public/todos.json`, typed `get<Todo[]>()` fed into `toSignal`, replaces the simulated loader of step 28. Short Observable versus Promise comparison |
-| 32 | Validating external data | Why the type argument of `get<T>()` is a claim, not a check; validate the response with the type guard from step 16 (pure, unit tested) and show the error state from step 18 using `catchError` from step 29 |
-| 33 | Routing | `provideRouter`, `Routes`, `<router-outlet>`, `routerLink`, a list page and an "about" page |
-| 34 | Route params | `:id` route, `withComponentInputBinding()`, a detail page |
+| 32 | Validating external data | Why the type argument of `get<T>()` is a claim, not a check; validate the response with the type guard from step 16 (pure, unit tested) and show the error state from step 18 using `catchError` from step 29. *(As built: `parseTodoList` throws inside `map`, and the `catchError` sits in `toLoadState` from step 31.)* |
+| 33 | Routing | `provideRouter`, `Routes`, `<router-outlet>`, `routerLink`, a list page and an "about" page. *(As built: the old root component became `TodoListPage`; `App` is only the shell.)* |
+| 34 | Route params | `:id` route, `withComponentInputBinding()`, a detail page. *(As built: also the `**` catch-all and the pure function `parseId`.)* |
 | 35 | Lazy loading | `loadComponent`, what it does to the bundle (compare `ng build` output before and after) |
-| 36 | Component test with TestBed | Testing `TodoItemComponent` (inputs, output emit, DOM assertion), `fixture.componentRef.setInput`, how `TestBed` relates to the real DI |
-| 37 | Production build and wrap-up | `ng build` output explained (bundles, hashing, budgets), final README with a table of all steps and what each teaches. Last commit of the series |
+| 36 | Component test with TestBed | Testing `TodoItem` (inputs, output emit, DOM assertion), `fixture.componentRef.setInput`, how `TestBed` relates to the real DI |
+| 37 | Production build and wrap-up | `ng build` output explained (bundles, hashing, budgets), final README with a table of all steps and what each teaches. Last commit of the series. *(As built: also `docs/SUMMARY.md`, this retrospective, and `isFinished = true`.)* |
 
 ## 10. Execution procedure
 
@@ -270,3 +270,49 @@ amending the affected step as described in section 8 and re-verifying all later 
 - Every commit message follows the template and is detailed enough to teach the step alone.
 - Every step commit and tag is pushed to `origin`, and `origin/main` equals local `main` at the end.
 - The final report lists the steps, the verification table, anything that deviated from this plan and why.
+
+## 13. Retrospective: where the finished series deviates from this plan
+
+Written after step 37. The plan above stays as the original brief; this section records what was done differently
+and why. The commit messages describe the final behaviour of each step.
+
+**Code and structure**
+
+- **`TodoItem`, not `TodoItemComponent` (steps 19 to 36).** The Angular 21 style guide drops the `Component` suffix
+  (the generator produced `app.ts` with class `App`), so the child component is `TodoItem` in `todo-item.ts`.
+- **`todo-service.spec.ts` was deleted in step 23.** Once `TodoService` injects the clock token, `new TodoService()` no
+  longer works outside an injection context. Rule 8 forbids `TestBed` before step 36, so the logic was already in pure
+  functions and `TodoStore`, which keep their tests.
+- **`LoadState` had an extra `idle` case (steps 18 to 30).** Nothing was loaded until a button was pressed. Step 31 removed it
+  because the request now starts by itself.
+- **The `never` check is in a function, not in the template (step 18).** A `@default never;` block together with `@let`
+  broke the build, so the exhaustiveness check lives in `loadStateLabel`/`assertNever`, and the template lists all cases.
+- **Step 31 removed the simulated loader.** `fake-api.ts` and its spec were deleted, `toLoadState` and `errorMessage`
+  were added to `rx-utils.ts`. `provideHttpClient()` is kept although Angular 21 works without it (the message says so).
+- **Step 32:** `parseTodoList` throws inside `map`; the `catchError` that shows the error state is the one in
+  `toLoadState` from step 31, not a new one.
+- **Step 33:** the former root component became `TodoListPage`; `App` is only the navigation plus `<router-outlet />`.
+- **Step 34** also added the `**` catch-all route and the tested pure function `parseId`.
+- **Step 37** also set `isFinished = true` in the app and added `docs/SUMMARY.md` and this section. As the last step, it
+  was amended once for that.
+
+**Process**
+
+- **Verification (section 11)** used one worktree per tag with `node_modules` linked from the main checkout instead of
+  `npm ci` per tag. This is safe because dependencies only changed in step 05. Steps 01 to 04 were verified with build
+  only, steps 05 and 06 with lint and build, from 07 on with all three.
+- **`npm run format`** ran before `format:check` and lint at every step that has the scripts, as section 7 says; it is not
+  listed in the template of section 7.
+- **Amending (section 8)** was done with `git filter-branch --msg-filter` (message-only changes) and, for the latest commit,
+  `git commit --amend`, not with `--fixup` and rebase. The result is the same: linear history, re-tagged, force-pushed.
+  Rewritten once each: commit 0 (a BOM in its subject), steps 04 and 06 (text errors), step 08 (a stray `.bak` file),
+  steps 09, 10, 13 and 29 (wrong statements), step 34 (a weak try-it), step 36 (wording) and step 37 (docs).
+- **Commit trailer.** Every message ends with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- **Real error messages.** Compiler and runtime errors quoted in the messages were reproduced by breaking the code
+  temporarily, not written from memory.
+
+**Lessons for the next series**
+
+- Check the file naming convention of the generator before writing the plan.
+- Write messages as BOM-free UTF-8 with LF line endings, and avoid backticks inside double-quoted PowerShell strings.
+- State claims about tool behaviour (linter rules, runtime errors) only after seeing them happen.

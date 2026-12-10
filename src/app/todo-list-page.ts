@@ -60,7 +60,7 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
 export class TodoListPage {
   title = greeting('TypeScript and Angular');
   stepCount = 37;
-  isFinished = false;
+  isFinished = true;
   private readonly todoService = inject(TodoService);
   todos = this.todoService.todos;
   seededAt = this.todoService.seededAt;

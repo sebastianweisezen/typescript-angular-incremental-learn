@@ -28,13 +28,14 @@ Node.js 24 or newer and npm (`node -v`, `npm -v`).
 | --- | --- |
 | `npm start` | Starts the development server with live reload on port 4200 |
 | `npm run build` | Compiles the app into `dist/` |
+| `npm test` | Runs the unit tests once with Vitest (step 07) |
 | `npm run lint` | Checks the code with ESLint (step 05) |
 | `npm run format` | Reformats all files with Prettier (step 05) |
 | `npm run format:check` | Fails if a file is not formatted (step 05) |
 
 ## Project tour
 
-This section grows with the first steps. Each part says in which step it was added.
+This section explains the project files. Each part says in which step it was added. Later steps changed some files afterwards: for example pp.config.ts gained the clock token (step 23), provideHttpClient() (step 31) and provideRouter(...) (step 33), and pp.ts became a small shell in step 33.
 
 ### Bootstrapping (step 02)
 
@@ -71,7 +72,7 @@ export const appConfig: ApplicationConfig = {
 ```
 
 `providers` is the list of services and features that are available to the whole app (the dependency
-injection system, step 22). Right now it contains one entry, `provideBrowserGlobalErrorListeners()`, which
+injection system, step 22). At step 02 it contains one entry, `provideBrowserGlobalErrorListeners()`, which
 makes Angular report errors that nobody caught (`window` `error` and `unhandledrejection` events) to its
 own error handler. `ApplicationConfig` is a *type*: it tells the compiler which properties this object may
 have, so a typo in `providers` is a compile error.
@@ -146,7 +147,7 @@ project (this app) with these parts:
     `budgets` (a warning above 500 kB initial JavaScript, an error above 1 MB; explained in step 37).
     `development` turns optimisation off and adds source maps so you can debug the original TypeScript.
   - `serve` uses the dev server builder. It reuses the `build` target and defaults to `development`.
-  - `test` uses `@angular/build:unit-test` (Vitest). It is configured but no tests exist yet.
+  - `test` uses `@angular/build:unit-test` (Vitest). It is configured, but the first test arrives in step 07.
 
 You choose a configuration with `--configuration production` or `-c development`.
 
@@ -193,3 +194,85 @@ inputs. `enableI18nLegacyMessageIdFormat: false` is a translation setting this p
 Two things TypeScript does **not** do: it does not change how the program runs (types disappear when the
 code is compiled to JavaScript), and it does not check data that arrives at runtime, for example from the
 network (step 32).
+
+### The production build (step 37)
+
+`npm run build` is `ng build`, and its default configuration is `production` (step 03). Its output at the end of
+this series:
+
+```
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-U3YCDKRN.js    | main          | 151.26 kB |                38.30 kB
+chunk-GTEDAYCJ.js   | -             | 136.27 kB |                40.72 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+                    | Initial total | 287.53 kB |                79.02 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-IQKIOZY6.js   | about-page    | 421 bytes |               421 bytes
+```
+
+How to read it:
+
+- **Initial chunk files** are what the browser downloads before it can show anything. `main` holds this
+  app's code, the unnamed `chunk` holds code shared with Angular itself. The bundler splits and names these
+  parts, you do not control it. **Raw size** is what the file weighs on disk, **estimated transfer size** is
+  roughly what travels over the network after compression (gzip).
+- **Lazy chunk files** are loaded later, on demand: here the About page of step 35. It is also why the table is
+  split in two.
+- **Hashes in the names** (`main-U3YCDKRN.js`) come from `outputHashing: "all"` in `angular.json`. The hash is
+  computed from the file's content. When the content changes the name changes, so a browser can keep a file
+  in its cache for a very long time, and a new version is never confused with an old one.
+- **Budgets** (`budgets` in `angular.json`) are size limits the build checks. Initial JavaScript above 500 kB
+  gives a warning, above 1 MB an error; a single component's styles above 4 kB or 8 kB likewise. This app
+  is at 287.53 kB, so the build is silent. Budgets exist so that growth is a decision, not an accident.
+- **Optimisation.** The production build removes unused code (tree shaking: that is why only imported things
+  count), shortens names and minifies. The development build (`npm start`) does none of this and adds source
+  maps, which is why it is bigger and easier to debug.
+- `dist/typescript-angular-incremental-learn/browser/` is what you would put on a web server: `index.html`,
+  the hashed files, `favicon.ico` and `todos.json` (copied from `public/`, step 31). Everything in it is static
+  files; the app needs no server code. A real server must hand `index.html` to every unknown path, so that
+  addresses such as `/todos/2` (step 34) also work after a reload.
+
+## All steps
+
+Each row is one commit with the tag `step-NN`.
+
+| Step | Commit | What it teaches |
+| --- | --- | --- |
+| 01 | minimal running Angular app | the project, `npm start`, how to read this series |
+| 02 | bootstrapping and ES modules | `index.html`, `main.ts`, `app.config.ts`, `import`/`export` |
+| 03 | `package.json` and `angular.json` | scripts, dependencies, build targets |
+| 04 | the TypeScript configuration | what `strict` and the extra flags reject |
+| 05 | ESLint, Prettier, `.editorconfig` | lint and format tooling, the `OnPush` rule |
+| 06 | component class, decorator, `{{ }}` | `@Component`, interpolation, basic types, type inference |
+| 07 | a pure function and the first test | parameter and return types, `describe`/`it`/`expect` |
+| 08 | click events and signals | `(click)`, `signal`, `set`/`update` |
+| 09 | derived state | `computed()` and dependency tracking |
+| 10 | interface, typed array, `@for` | `interface`, `Todo[]`, structural typing, `track` |
+| 11 | optional and readonly, `@if` | `?`, `readonly`, `@if`/`@else` |
+| 12 | literal and union types | `'open' \| 'done'`, `[class.done]` |
+| 13 | enum versus union, `as const` | what each compiles to, `keyof typeof` |
+| 14 | utility types | `Omit`, `Partial`, `Pick`, `Readonly`, `Record` |
+| 15 | null safety and narrowing | `T \| undefined`, `?.`, `??` |
+| 16 | `unknown`, `any`, type guards | why `any` is avoided, `x is Todo` |
+| 17 | generics | type parameters and constraints |
+| 18 | discriminated unions | `kind`, `@switch`, the `never` check |
+| 19 | child component with `input()` | `input.required`, `imports`, `[todo]` |
+| 20 | `output()` events | `output`, `emit`, one-way data flow |
+| 21 | classes and `implements` | access modifiers, interface versus implementation |
+| 22 | a service and dependency injection | `@Injectable`, `inject()` |
+| 23 | `InjectionToken` | injecting an interface, deterministic tests |
+| 24 | adding a to-do | immutable updates, why not `push` |
+| 25 | pipes | the `date` pipe and a custom pure pipe |
+| 26 | a reactive form | typed `FormControl`, `Validators.required` |
+| 27 | promises and `async`/`await` | `Promise<T>`, `try`/`catch` |
+| 28 | loading state in the service | `LoadState` as a signal in the service |
+| 29 | RxJS basics | `Observable`, `pipe`, `subscribe`, unsubscribe, `catchError` |
+| 30 | `toSignal` | the bridge from Observable to signal |
+| 31 | `HttpClient` and a JSON file | `provideHttpClient`, `get<T>`, `public/` |
+| 32 | validating outside data | a type argument is a claim, not a check |
+| 33 | routing | `provideRouter`, `<router-outlet>`, `routerLink` |
+| 34 | route parameters | `:id`, `withComponentInputBinding()`, `**` |
+| 35 | lazy loading | `loadComponent`, dynamic `import()` |
+| 36 | testing a component | `TestBed`, fixture, `setInput`, DOM assertions |
+| 37 | production build and wrap-up | bundles, hashing, budgets (this section) |
