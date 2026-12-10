@@ -36,14 +36,9 @@ import { describeTodo, titleOrUnknown } from './todo-utils';
     <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
     <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
     <p>Ticker: {{ tick() }}</p>
-    <button (click)="load(false)">Load</button>
-    <button (click)="load(true)">Load (fails)</button>
     <p>State: {{ label() }}</p>
     @let current = loadState();
     @switch (current.kind) {
-      @case ('idle') {
-        <p>Press Load to fetch todos from the (fake) server.</p>
-      }
       @case ('loading') {
         <p>Please wait...</p>
       }
@@ -95,10 +90,6 @@ export class App {
 
   toggle(id: number): void {
     this.todoService.toggle(id);
-  }
-
-  load(shouldFail: boolean): Promise<void> {
-    return this.todoService.load(shouldFail);
   }
 
   reset(): void {

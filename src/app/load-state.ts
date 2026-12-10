@@ -1,8 +1,5 @@
 export type LoadState<T> =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
-  | { kind: 'loaded'; data: T }
-  | { kind: 'error'; message: string };
+  { kind: 'loading' } | { kind: 'loaded'; data: T } | { kind: 'error'; message: string };
 
 function assertNever(value: never): never {
   throw new Error(`Unexpected value: ${JSON.stringify(value)}`);
@@ -10,8 +7,6 @@ function assertNever(value: never): never {
 
 export function loadStateLabel<T>(state: LoadState<T[]>): string {
   switch (state.kind) {
-    case 'idle':
-      return 'idle';
     case 'loading':
       return 'loading';
     case 'loaded':

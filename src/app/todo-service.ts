@@ -1,31 +1,30 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { tap } from 'rxjs';
 import { CLOCK } from './clock';
-import { loadTodos } from './fake-api';
-import { LoadState } from './load-state';
 import { Priority, Todo } from './todo';
 import { TodoStore } from './todo-store';
 import { addTodo, toggleTodo } from './todo-utils';
+import { toLoadState } from './rx-utils';
 
 @Injectable({ providedIn: 'root' })
 export class TodoService {
   private readonly clock = inject(CLOCK);
+  private readonly http = inject(HttpClient);
   private readonly store = new TodoStore(this.clock);
   private readonly state = signal<Todo[]>(this.seed());
 
-  private readonly loadStateSignal = signal<LoadState<Todo[]>>({ kind: 'idle' });
-
   readonly todos = this.state.asReadonly();
-  readonly loadState = this.loadStateSignal.asReadonly();
   readonly seededAt = this.store.lastChangedAt()?.toLocaleTimeString() ?? 'never';
-
-  async load(shouldFail: boolean): Promise<void> {
-    this.loadStateSignal.set({ kind: 'loading' });
-    const result = await loadTodos(1000, shouldFail);
-    this.loadStateSignal.set(result);
-    if (result.kind === 'loaded') {
-      this.state.set(result.data);
-    }
-  }
+  readonly loadState = toSignal(
+    toLoadState(
+      this.http
+        .get<Todo[]>('todos.json')
+        .pipe(tap((loaded) => this.state.update((list) => [...list, ...loaded]))),
+    ),
+    { initialValue: { kind: 'loading' } },
+  );
 
   add(title: string): void {
     this.state.update((list) => addTodo(list, title, this.clock.now()));

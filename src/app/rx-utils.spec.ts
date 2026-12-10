@@ -1,5 +1,5 @@
 import { lastValueFrom, Observable, of, throwError, toArray } from 'rxjs';
-import { doubled, withFallback } from './rx-utils';
+import { doubled, errorMessage, toLoadState, withFallback } from './rx-utils';
 
 describe('doubled', () => {
   it('doubles every value that the source emits', async () => {
@@ -28,5 +28,30 @@ describe('withFallback', () => {
   it('replaces an error with the fallback value', async () => {
     const failing = throwError(() => new Error('boom'));
     expect(await lastValueFrom(withFallback(failing, -1))).toBe(-1);
+  });
+});
+
+describe('errorMessage', () => {
+  it('reads the message of an Error or of any object that has one', () => {
+    expect(errorMessage(new Error('boom'))).toBe('boom');
+    expect(errorMessage({ message: 'Http failure' })).toBe('Http failure');
+  });
+
+  it('falls back for everything else', () => {
+    expect(errorMessage('text')).toBe('Unknown error');
+    expect(errorMessage(null)).toBe('Unknown error');
+  });
+});
+
+describe('toLoadState', () => {
+  it('emits loading first and then loaded with the data', async () => {
+    const states = await lastValueFrom(toLoadState(of([1, 2])).pipe(toArray()));
+    expect(states).toEqual([{ kind: 'loading' }, { kind: 'loaded', data: [1, 2] }]);
+  });
+
+  it('turns a failure into an error state', async () => {
+    const failing = throwError(() => new Error('offline'));
+    const states = await lastValueFrom(toLoadState(failing).pipe(toArray()));
+    expect(states).toEqual([{ kind: 'loading' }, { kind: 'error', message: 'offline' }]);
   });
 });

@@ -1,0 +1,4 @@
+[
+  { "id": 101, "title": "Loaded from todos.json", "status": "open", "note": "over HTTP" },
+  { "id": 102, "title": "Also loaded from todos.json", "status": "done" }
+]
