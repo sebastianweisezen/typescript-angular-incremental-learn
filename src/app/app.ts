@@ -1,98 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { findById } from './collection-utils';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { timer } from 'rxjs';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { greeting } from './greeting';
-import { isEven } from './number-utils';
-import { TodoItem } from './todo-item';
-import { TodoService } from './todo-service';
-import { doubled } from './rx-utils';
-import { loadStateLabel } from './load-state';
-import { parseTodo } from './todo-guard';
-import { describeTodo, titleOrUnknown } from './todo-utils';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [ReactiveFormsModule, TodoItem],
+  imports: [RouterLink, RouterOutlet],
   template: `
-    <h1>{{ title }}</h1>
-    <p>This series has {{ stepCount }} steps. Finished: {{ isFinished }}.</p>
-    <button (click)="increment()">Clicked {{ count() }} times</button>
-    <button (click)="reset()">Reset</button>
-    <p>The count is even: {{ countIsEven() }}</p>
-    <ul>
-      @for (todo of todos(); track todo.id) {
-        <li><app-todo-item [todo]="todo" (toggled)="toggle($event)" /></li>
-      }
-    </ul>
-    <input [formControl]="titleControl" placeholder="New to-do title" />
-    <button (click)="add()" [disabled]="titleControl.invalid">Add todo</button>
-    @if (titleControl.invalid && titleControl.touched) {
-      <small>A title is required.</small>
-    }
-    <p>Seeded at {{ seededAt }}</p>
-    <p>Todo 2: {{ found() }}</p>
-    <p>Todo 99: {{ missing() }} (title: {{ fallbackTitle() }})</p>
-    <p>From JSON: {{ parsedGood }}; {{ parsedBad }}</p>
-    <p>Ticker: {{ tick() }}</p>
-    <p>State: {{ label() }}</p>
-    @let current = loadState();
-    @switch (current.kind) {
-      @case ('loading') {
-        <p>Please wait...</p>
-      }
-      @case ('loaded') {
-        <p>Got {{ current.data.length }} todos.</p>
-      }
-      @case ('error') {
-        <p>Something went wrong: {{ current.message }}</p>
-      }
-    }
-  `,
-  styles: `
-    h1 {
-      color: #1a4d8f;
-    }
+    <nav>
+      <a routerLink="/">Todos</a>
+      |
+      <a routerLink="/about">About</a>
+    </nav>
+    <router-outlet />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {
-  title = greeting('TypeScript and Angular');
-  stepCount = 37;
-  isFinished = false;
-  private readonly todoService = inject(TodoService);
-  todos = this.todoService.todos;
-  seededAt = this.todoService.seededAt;
-  found = computed(() => describeTodo(findById(this.todos(), 2)));
-  missing = computed(() => describeTodo(findById(this.todos(), 99)));
-  fallbackTitle = computed(() => titleOrUnknown(this.todos(), 99));
-  parsedGood = describeTodo(parseTodo('{"id":9,"title":"From JSON","status":"open"}'));
-  parsedBad = describeTodo(parseTodo('{"id":"nine"}'));
-  loadState = this.todoService.loadState;
-  label = computed(() => loadStateLabel(this.loadState()));
-  titleControl = new FormControl('', { nonNullable: true, validators: [Validators.required] });
-  tick = toSignal(doubled(timer(0, 1000)), { initialValue: 0 });
-  count = signal(0);
-  countIsEven = computed(() => isEven(this.count()));
-
-  increment(): void {
-    this.count.update((value) => value + 1);
-  }
-
-  add(): void {
-    if (this.titleControl.invalid) {
-      return;
-    }
-    this.todoService.add(this.titleControl.value);
-    this.titleControl.reset();
-  }
-
-  toggle(id: number): void {
-    this.todoService.toggle(id);
-  }
-
-  reset(): void {
-    this.count.set(0);
-  }
-}
+export class App {}
