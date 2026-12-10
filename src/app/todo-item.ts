@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { StatusMarkPipe } from './status-mark-pipe';
 import { Todo } from './todo';
 
 @Component({
   selector: 'app-todo-item',
-  imports: [DatePipe, StatusMarkPipe],
+  imports: [DatePipe, RouterLink, StatusMarkPipe],
   template: `
     <span [class.done]="todo().status === 'done'">
       {{ todo().status | statusMark }}
@@ -22,6 +23,7 @@ import { Todo } from './todo';
       }
     </span>
     <button (click)="toggled.emit(todo().id)">Toggle</button>
+    <a [routerLink]="['/todos', todo().id]">Details</a>
   `,
   styles: `
     .done {
